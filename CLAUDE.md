@@ -8,6 +8,7 @@ Test library (no Talend component): runs the javajet templates of the component 
 
 ```bash
 mvn clean install                      # test and put the jar into ~/.m2 (the component projects use it with scope test)
+mvn clean deploy -Prelease             # sign and publish to Maven Central (groupId io.github.jlolling)
 mvn test -Dtest=SomeTest#someMethod   # single test class or method
 ```
 
