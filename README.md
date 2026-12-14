@@ -94,4 +94,4 @@ mvn clean install              # build, test, install into ~/.m2
 mvn clean deploy -Prelease     # sign (GPG) and publish to Maven Central
 ```
 
-Java 17 (`<release>17</release>`), no runtime dependencies, JUnit 4 for the own tests. The profile `release` needs the Central Portal token as server `ossrh` in `~/.m2/settings.xml` and the verified namespace `io.github.jlolling`.
+Java 17 (`<release>17</release>`), no runtime dependencies, JUnit 4 for the own tests. The profile `release` needs the Central Portal token of the account owning `io.github.jlolling` as server `central-jlolling` in `~/.m2/settings.xml` (verified namespace).
