@@ -1,0 +1,42 @@
+<%@ jet 
+	imports="
+		org.talend.core.model.process.INode 
+		org.talend.core.model.process.ElementParameterParser 
+		org.talend.core.model.metadata.IMetadataTable 
+		org.talend.core.model.metadata.IMetadataColumn 
+		org.talend.core.model.metadata.types.JavaTypesManager
+		org.talend.core.model.process.IConnection
+		org.talend.core.model.process.IConnectionCategory
+		org.talend.core.model.utils.NodeUtil
+		org.talend.designer.codegen.config.CodeGeneratorArgument
+		java.util.List 
+		java.util.Map
+	" 
+%>
+<% 
+	CodeGeneratorArgument codeGenArgument = (CodeGeneratorArgument) argument;
+	INode node = (INode) codeGenArgument.getArgument();
+	String cid = node.getUniqueName();
+	String fileName = ElementParameterParser.getValue(node, "__FILE_NAME__");
+	String mode = ElementParameterParser.getValue(node, "__MODE__");
+	boolean dieOnError = "true".equals(ElementParameterParser.getValue(node, "__DIE_ON_ERROR__"));
+	boolean log4jEnabled = "true".equals(ElementParameterParser.getValue(node.getProcess(), "__LOG4J_ACTIVATE__"));
+	@SuppressWarnings("unchecked")
+	List<Map<String, String>> config = (List<Map<String, String>>) ElementParameterParser.getObjectValue(node, "__COLUMN_CONFIG__");
+	List<? extends IConnection> inConns = NodeUtil.getIncomingConnections(node, IConnectionCategory.DATA);
+	IConnection conn = inConns.isEmpty() ? null : inConns.get(0);
+%>
+	de.test.Writer <%=cid%> = new de.test.Writer(<%=fileName%>, "<%=mode%>");
+	<%=cid%>.setDieOnError(<%=dieOnError%>);
+<% if (log4jEnabled) { %>
+	log.info("<%=cid%> - start");
+<% } %>
+<% for (Map<String, String> c : config) {
+	if ("true".equals(c.get("USE"))) {
+		String alias = c.get("ALIAS");
+		if (alias == null || alias.isEmpty()) {
+			alias = c.get("SCHEMA_COLUMN");
+		} %>
+	<%=cid%>.addField("<%=alias%>"); // from <%=conn != null ? conn.getName() : "none"%>
+<%	}
+   } %>

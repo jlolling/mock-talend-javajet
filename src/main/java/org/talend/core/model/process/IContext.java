@@ -1,0 +1,17 @@
+/*
+ * Stub of the Talend Studio code generation API for testing javajet templates.
+ * Only the members the templates use are contained.
+ */
+package org.talend.core.model.process;
+
+import java.util.List;
+
+public interface IContext {
+
+	String getName();
+
+	List<IContextParameter> getContextParameterList();
+
+	IContextParameter getContextParameter(String parameterName);
+
+}
