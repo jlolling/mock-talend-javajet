@@ -14,7 +14,7 @@ Compile errors and exceptions in the template code are reported with the templat
 
 ```xml
 <dependency>
-	<groupId>de.jlo.talendcomp</groupId>
+	<groupId>io.github.jlolling</groupId>
 	<artifactId>mock-talend-javajet</artifactId>
 	<version>1.0</version>
 	<scope>test</scope>
@@ -87,10 +87,11 @@ Nodes created from the descriptor are strict: reading or setting a parameter tha
 - Studio puts the code of all components of a subjob into one method and generates the row structs (`row1Struct`). A test that runs the generated code has to provide this frame itself.
 - `IConnectionCategory` constants and `EConnectionType` categories are bit masks of their own; their values are not those of Talend, only the relations are.
 
-## Build
+## Build and release
 
 ```bash
-mvn clean install
+mvn clean install              # build, test, install into ~/.m2
+mvn clean deploy -Prelease     # sign (GPG) and publish to Maven Central
 ```
 
-Java 17 (`<release>17</release>`), no runtime dependencies, JUnit 4 for the own tests.
+Java 17 (`<release>17</release>`), no runtime dependencies, JUnit 4 for the own tests. The profile `release` needs the Central Portal token as server `ossrh` in `~/.m2/settings.xml` and the verified namespace `io.github.jlolling`.
