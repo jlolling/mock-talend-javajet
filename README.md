@@ -51,6 +51,7 @@ import de.jlo.talendcomp.javajet.JetTemplateException;
 public class TestTemplates {
 
 	private static Map<String, JetComponent> components;
+	private static int expectedCountComponents = 10;
 
 	@BeforeClass
 	public static void loadComponents() {
@@ -59,7 +60,7 @@ public class TestTemplates {
 
 	@Test
 	public void testAllComponentsLoaded() {
-		assertEquals(10, components.size());
+		assertEquals(expectedCountComponents, components.size());
 	}
 
 	@Test
