@@ -23,7 +23,7 @@ Compile errors and exceptions in the template code are reported with the templat
 
 The tests must run with a JDK (the templates are compiled with `javax.tools`). The library has no dependencies, and with `test` scope it does not get into the component.
 
-### Check that all templates compile
+### Check that all templates compile (here an example of the real project talendcomp_tJSONDoc)
 
 ```java
 package de.jlo.talendcomp.json;
