@@ -22,7 +22,8 @@ import org.w3c.dom.NodeList;
  * as a freshly dropped component in Studio.
  * <p>
  * Defaults: the DEFAULT element (the first without IF, otherwise the first one),
- * CHECK without default is "false", CLOSED_LIST uses ITEMS/@DEFAULT or the first item NAME,
+ * CHECK without default is "false", CLOSED_LIST gets the VALUE of the item named in ITEMS/@DEFAULT
+ * (empty without default),
  * TABLE is empty (or one row per schema column with BASED_ON_SCHEMA="true").
  */
 public class ComponentDescriptor {
@@ -103,9 +104,9 @@ public class ComponentDescriptor {
 			}
 			if (def == null || def.isEmpty()) {
 				def = getDefault(element);
-			}
-			if ((def == null || def.isEmpty()) && param.getItems().isEmpty() == false) {
-				def = param.getItems().keySet().iterator().next();
+			} else if (param.getItems().containsKey(def)) {
+				// DEFAULT has the NAME of the item, the parameter gets its VALUE
+				def = param.getItems().get(def);
 			}
 			if (type == EParameterFieldType.RADIO && def == null) {
 				def = "false";
@@ -136,20 +137,30 @@ public class ComponentDescriptor {
 		String field = item.getAttribute("FIELD");
 		Element nested = first(item, "ITEMS");
 		if (nested != null) {
-			String def = nested.getAttribute("DEFAULT");
-			if (def != null && def.isEmpty() == false) {
-				return def;
-			}
-			List<Element> list = children(nested, "ITEM");
-			if (list.isEmpty() == false) {
-				return list.get(0).getAttribute("NAME");
-			}
+			return getTableListDefault(nested);
 		}
 		String value = item.hasAttribute("VALUE") ? item.getAttribute("VALUE") : null;
 		if ("CHECK".equalsIgnoreCase(field)) {
 			return "true".equalsIgnoreCase(value) ? "true" : "false";
 		}
 		return value != null ? value : "";
+	}
+
+	/**
+	 * A new table row in Studio gets the VALUE of the default item. DEFAULT is searched
+	 * in the NAMEs and then in the VALUEs, without a match the value is empty.
+	 */
+	private static String getTableListDefault(Element items) {
+		String def = items.getAttribute("DEFAULT");
+		List<Element> list = children(items, "ITEM");
+		for (String attribute : new String[] { "NAME", "VALUE" }) {
+			for (Element item : list) {
+				if (item.getAttribute(attribute).equals(def)) {
+					return item.getAttribute("VALUE");
+				}
+			}
+		}
+		return "";
 	}
 
 	private static String getDefault(Element param) {

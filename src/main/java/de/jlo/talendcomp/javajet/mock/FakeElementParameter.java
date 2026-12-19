@@ -15,7 +15,7 @@ import org.talend.core.model.process.INode;
  * A parameter of a component, process or connection.
  * <p>
  * Values are stored as Studio provides them to the templates: Strings for
- * TEXT, CHECK ("true"/"false"), CLOSED_LIST (item NAME) and COMPONENT_LIST (unique name),
+ * TEXT, CHECK ("true"/"false"), CLOSED_LIST (item VALUE) and COMPONENT_LIST (unique name),
  * a List&lt;Map&lt;String, String&gt;&gt; for TABLE.
  * <p>
  * A TABLE with BASED_ON_SCHEMA="true" without an explicit value gets one row per

@@ -13,7 +13,7 @@ import java.util.Map;
  * <ul>
  * <li>TEXT, FILE, MEMO_*: the text as entered (a Java expression)</li>
  * <li>CHECK: "true" or "false"</li>
- * <li>CLOSED_LIST: the NAME of the selected item</li>
+ * <li>CLOSED_LIST: the VALUE of the selected item, also in the columns of a TABLE</li>
  * <li>COMPONENT_LIST: the unique name of the selected component</li>
  * <li>TABLE ({@link #getObjectValue(IElement, String)}): List&lt;Map&lt;String, String&gt;&gt;</li>
  * </ul>
