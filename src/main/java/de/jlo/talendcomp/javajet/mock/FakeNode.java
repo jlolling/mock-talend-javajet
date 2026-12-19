@@ -60,7 +60,7 @@ public class FakeNode extends FakeElement implements INode {
 	 * Sets a parameter value as the template gets it from ElementParameterParser.
 	 * @param name parameter name without the surrounding __
 	 * @param value Java code for TEXT parameters (including the quotes of a String literal),
-	 *   Boolean for CHECK, item NAME for CLOSED_LIST, unique name for COMPONENT_LIST,
+	 *   Boolean for CHECK, item VALUE for CLOSED_LIST (not checked), unique name for COMPONENT_LIST,
 	 *   List&lt;Map&lt;String, String&gt;&gt; for TABLE
 	 */
 	public FakeNode setParam(String name, Object value) {

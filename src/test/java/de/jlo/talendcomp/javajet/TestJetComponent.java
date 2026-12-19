@@ -5,6 +5,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
@@ -18,6 +20,7 @@ import org.talend.core.model.process.EConnectionType;
 import org.talend.core.model.process.IConnectionCategory;
 import org.talend.core.model.utils.NodeUtil;
 
+import de.jlo.talendcomp.javajet.mock.ComponentDescriptor;
 import de.jlo.talendcomp.javajet.mock.FakeConnection;
 import de.jlo.talendcomp.javajet.mock.FakeMetadataTable;
 import de.jlo.talendcomp.javajet.mock.FakeNode;
@@ -56,8 +59,8 @@ public class TestJetComponent {
 	public void testDefaults() {
 		FakeNode node = component.createNode("tSample_1");
 		assertEquals("\"/tmp/test.txt\"", ElementParameterParser.getValue(node, "__FILE_NAME__"));
-		assertEquals("APPEND", ElementParameterParser.getValue(node, "__MODE__"));
-		assertEquals("CSV", ElementParameterParser.getValue(node, "__FORMAT__"));
+		assertEquals("append", ElementParameterParser.getValue(node, "__MODE__"));
+		assertEquals("", ElementParameterParser.getValue(node, "__FORMAT__"));
 		assertEquals("true", ElementParameterParser.getValue(node, "__DIE_ON_ERROR__"));
 		assertEquals("false", ElementParameterParser.getValue(node, "__TRIM__"));
 		assertEquals("1024", ElementParameterParser.getValue(node, "__BUFFER_SIZE__"));
@@ -105,15 +108,38 @@ public class TestJetComponent {
 		assertEquals("\"x\"", rows.get(0).get("VALUE"));
 	}
 
+	/**
+	 * List columns of a table: the default is found by NAME or VALUE, the row gets the VALUE.
+	 */
+	@Test
+	public void testTableListColumnDefaults() {
+		String xml = "<COMPONENT><PARAMETERS><PARAMETER NAME=\"T\" FIELD=\"TABLE\"><ITEMS>"
+				+ listColumn("BY_NAME", "DEFAULT=\"B\"")
+				+ listColumn("BY_VALUE", "DEFAULT=\"b\"")
+				+ listColumn("UNKNOWN", "DEFAULT=\"x\"")
+				+ listColumn("WITHOUT", "")
+				+ "</ITEMS></PARAMETER></PARAMETERS></COMPONENT>";
+		FakeNode node = ComponentDescriptor.parse("tTable", new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)))
+				.createNode("tTable_1")
+				.addTableRow("T", Map.of());
+		Map<String, String> row = ElementParameterParser.getTableValue(node, "__T__").get(0);
+		assertEquals(Map.of("BY_NAME", "b", "BY_VALUE", "b", "UNKNOWN", "", "WITHOUT", ""), row);
+	}
+
+	private static String listColumn(String name, String defaultAttribute) {
+		return "<ITEM NAME=\"" + name + "\" FIELD=\"CLOSED_LIST\"><ITEMS " + defaultAttribute + ">"
+				+ "<ITEM NAME=\"A\" VALUE=\"a\"/><ITEM NAME=\"B\" VALUE=\"b\"/></ITEMS></ITEM>";
+	}
+
 	@Test
 	public void testGenerateBegin() {
 		FakeProcess job = new FakeProcess("job");
 		FakeNode node = createWiredNode(job);
-		node.setParam("MODE", "CREATE").setParam("DIE_ON_ERROR", false);
+		node.setParam("MODE", "create").setParam("DIE_ON_ERROR", false);
 		node.setSchemaTableValue("COLUMN_CONFIG", "name", "ALIAS", "full_name");
 		node.setSchemaTableValue("COLUMN_CONFIG", "created", "USE", "false");
 		String code = component.generate(JetComponent.BEGIN, node);
-		String expected = "\tde.test.Writer tSample_1 = new de.test.Writer(\"/tmp/test.txt\", \"CREATE\");\n"
+		String expected = "\tde.test.Writer tSample_1 = new de.test.Writer(\"/tmp/test.txt\", \"create\");\n"
 				+ "\ttSample_1.setDieOnError(false);\n"
 				+ "\ttSample_1.addField(\"id\"); // from row1\n"
 				+ "\ttSample_1.addField(\"full_name\"); // from row1\n";
@@ -148,7 +174,7 @@ public class TestJetComponent {
 		assertTrue(node.getSubProcessStartNode(false) == job.getNode("tInput_1"));
 		assertFalse(node.isStart());
 		assertTrue(NodeUtil.getNodeByUniqueName(job, "tLog_1") == after);
-		assertEquals("APPEND", ElementParameterParser.getValue(job, "tSample_1", "__MODE__"));
+		assertEquals("append", ElementParameterParser.getValue(job, "tSample_1", "__MODE__"));
 	}
 
 	@Test

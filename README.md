@@ -16,7 +16,7 @@ Compile errors and exceptions in the template code are reported with the templat
 <dependency>
 	<groupId>io.github.jlolling</groupId>
 	<artifactId>mock-talend-javajet</artifactId>
-	<version>1.0</version>
+	<version>1.1</version>
 	<scope>test</scope>
 </dependency>
 ```
@@ -68,11 +68,11 @@ The values are what `ElementParameterParser.getValue` returns in Studio:
 |---|---|
 | TEXT, FILE, MEMO_*, PASSWORD | the text as entered, a Java expression (a String literal includes its quotes) |
 | CHECK | `"true"` / `"false"` (`setParam` also accepts a Boolean) |
-| CLOSED_LIST | the NAME of the item |
+| CLOSED_LIST | the VALUE of the item (not its NAME), also in the columns of a TABLE |
 | COMPONENT_LIST | the unique name of the component |
 | TABLE | `List<Map<String, String>>` via `getObjectValue` |
 
-Defaults from the descriptor: the `DEFAULT` element (the first without `IF`), CHECK without default is `false`, CLOSED_LIST uses `ITEMS/@DEFAULT` or the first item. A TABLE with `BASED_ON_SCHEMA="true"` gets one row per column of the node's first schema: key `SCHEMA_COLUMN` is the column label, the other keys get the item defaults. `addTableRow` and `setSchemaTableValue` change table values.
+Defaults from the descriptor: the `DEFAULT` element (the first without `IF`), CHECK without default is `false`, CLOSED_LIST gets the `VALUE` of the item whose `NAME` is in `ITEMS/@DEFAULT`, and is empty without a default. A TABLE with `BASED_ON_SCHEMA="true"` gets one row per column of the node's first schema: key `SCHEMA_COLUMN` is the column label, the other keys get the item defaults. `addTableRow` and `setSchemaTableValue` change table values.
 
 Every node has the standard parameters `UNIQUE_NAME`, `LABEL`, `ACTIVATE`, `TSTATCATCHER_STATS`, `PARALLELIZE` and `CONNECTION_FORMAT`. The process has `LOG4J_ACTIVATE` (default `false`, `FakeProcess.setLog4jEnabled(true)`).
 
@@ -86,6 +86,10 @@ Nodes created from the descriptor are strict: reading or setting a parameter tha
 - `<%@ include %>` is not supported (no component in the workspace uses it).
 - Studio puts the code of all components of a subjob into one method and generates the row structs (`row1Struct`). A test that runs the generated code has to provide this frame itself.
 - `IConnectionCategory` constants and `EConnectionType` categories are bit masks of their own; their values are not those of Talend, only the relations are.
+
+## Changes
+
+- **1.1:** CLOSED_LIST parameters and list columns of tables default to the `VALUE` of the item, as in Studio. Version 1.0 used the `NAME`. A list without `DEFAULT` is empty instead of using the first item.
 
 ## Build and release
 
